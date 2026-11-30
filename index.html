@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Siddhartha Hadkhale – Cybersecurity Researcher</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%A7%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Ubuntu:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* Tokens. Page follows the viewer's theme; the terminal is always aubergine, like a real Ubuntu terminal. */
+  :root {
+    --page: #170714; --ink: #efe6ed; --muted: #b3a1ae; --line: #3a2236; --accent: #ff8a5c; --btn: #c7400f;
+    --t-bg: #300a24; --t-bar: #4a1a3c; --t-fg: #eeeeec; --t-dim: #b39aae;
+    --t-green: #8ae234; --t-blue: #729fcf; --t-orange: #fcaf3e; --t-err: #ff7b72;
+    --label-col: 11rem; --max: 1180px;
+    color-scheme: dark; box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --page: #f8f3f6; --ink: #2b1426; --muted: #6b5766; --line: #e0d0db; --accent: #b8380b; color-scheme: light;
+    }
+  }
+  :root[data-theme="dark"] { --page: #170714; --ink: #efe6ed; --muted: #b3a1ae; --line: #3a2236; --accent: #ff8a5c; }
+  html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 3.5rem); }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.6 Ubuntu, system-ui, sans-serif; }
+  body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: var(--page); z-index: 10; }
+  a { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* Top panel */
+  .panel { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 11; background: var(--page); border-bottom: 1px solid var(--line); }
+  .panel-in { max-width: var(--max); margin: 0 auto; padding: .6rem 1.25rem; display: flex; gap: 1.25rem; align-items: center; justify-content: space-between; }
+  .brand, .clock { font: 700 .85rem "JetBrains Mono", monospace; white-space: nowrap; }
+  .clock { color: var(--muted); font-weight: 400; }
+  nav { display: flex; gap: 1.1rem; overflow-x: auto; font-size: .92rem; }
+  nav a { color: var(--muted); text-decoration: none; }
+  nav a:hover { color: var(--accent); }
+
+  /* Hero */
+  .hero { max-width: var(--max); margin: 0 auto; padding: 3rem 1.25rem 4rem; display: grid; gap: 2.5rem; align-items: center; }
+  @media (min-width: 960px) { .hero { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+  h1 { font: 700 clamp(2.4rem, 6vw, 4rem)/1.05 Ubuntu, sans-serif; margin: 0 0 .6rem; letter-spacing: -.02em; }
+  .role { font: 700 1.1rem "JetBrains Mono", monospace; color: var(--accent); margin: 0 0 1.25rem; }
+  .summary { max-width: 52ch; color: var(--muted); margin: 0 0 1.75rem; }
+  .btn { display: inline-block; background: var(--btn); color: #fff; padding: .65rem 1.2rem; border-radius: 6px; text-decoration: none; font-weight: 700; }
+  .where { margin: 1rem 0 0; font: .85rem "JetBrains Mono", monospace; color: var(--muted); }
+
+  /* Terminal window */
+  .term-win { display: flex; flex-direction: column; height: 26rem; background: var(--t-bg); color: var(--t-fg); border-radius: 10px; overflow: hidden; box-shadow: 0 28px 60px -24px rgba(0, 0, 0, .65); }
+  .term-win.closed { display: none; }
+  .term-win.max { position: fixed; inset: 0; z-index: 50; height: auto; border-radius: 0; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .term-bar { background: var(--t-bar); display: flex; align-items: center; justify-content: space-between; padding: .45rem .75rem; flex: none; }
+  .term-title { font: 400 .8rem "JetBrains Mono", monospace; }
+  .term-ctl { display: flex; gap: .4rem; }
+  .term-ctl button { width: 1.4rem; height: 1.4rem; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .16); color: var(--t-fg); font: 700 .8rem/1 sans-serif; cursor: pointer; }
+  .term-ctl button:hover { background: var(--btn); }
+  .term-screen { flex: 1; overflow-y: auto; padding: .75rem .9rem 1rem; font: 400 .875rem/1.5 "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; }
+  #output div { white-space: pre-wrap; overflow-wrap: anywhere; min-height: 1.5em; }
+  .t-dim { color: var(--t-dim); } .t-green { color: var(--t-green); font-weight: 700; } .t-blue { color: var(--t-blue); font-weight: 700; }
+  .t-orange { color: var(--t-orange); } .t-err { color: var(--t-err); }
+  .term-screen a { color: var(--t-blue); }
+  .cmd { color: var(--t-orange); cursor: pointer; text-decoration: underline dotted; }
+  #line { display: flex; gap: .5rem; align-items: baseline; }
+  #prompt { white-space: pre; flex: none; }
+  #input { flex: 1; min-width: 0; background: transparent; border: 0; color: var(--t-fg); font: inherit; caret-color: var(--t-orange); padding: 0; }
+  #input:focus-visible { outline: none; }
+  #dock { position: fixed; left: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); z-index: 40; background: var(--t-bg); color: var(--t-fg); border: 1px solid var(--t-bar); border-radius: 8px; padding: .55rem .9rem; font: 700 .85rem "JetBrains Mono", monospace; cursor: pointer; }
+  #dock[hidden] { display: none; }
+
+  /* Sections, generated from the same data the terminal reads */
+  .section { max-width: var(--max); margin: 0 auto; padding: 3rem 1.25rem; border-top: 1px solid var(--line); }
+  .section h2 { font: 700 1.1rem "JetBrains Mono", monospace; color: var(--accent); margin: 0 0 1.25rem; }
+  .item { display: grid; grid-template-columns: var(--label-col) minmax(0, 1fr); gap: .25rem 2rem; padding: .9rem 0; border-bottom: 1px solid var(--line); }
+  .item.nolabel { grid-template-columns: minmax(0, 1fr); }
+  .item-label { font: .88rem "JetBrains Mono", monospace; color: var(--muted); }
+  .item-title { font-weight: 700; }
+  .item-detail { color: var(--muted); }
+  .item ul { margin: .4rem 0 0; padding-left: 1.1rem; max-width: 62ch; }
+  @media (max-width: 720px) { .item { grid-template-columns: minmax(0, 1fr); } .hero { padding-top: 2rem; } .term-win { height: 23rem; } }
+  footer { max-width: var(--max); margin: 0 auto; padding: 2rem 1.25rem 5rem; color: var(--muted); font-size: .85rem; border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<header class="panel"><div class="panel-in">
+  <span class="brand">siddhartha@portfolio</span>
+  <nav id="nav" aria-label="Sections"></nav>
+  <span class="clock" id="clock"></span>
+</div></header>
+
+<main>
+  <section class="hero">
+    <div>
+      <h1 id="hero-name"></h1>
+      <p class="role" id="hero-role"></p>
+      <p class="summary" id="hero-summary"></p>
+      <a class="btn" id="hero-email" href="#">Email me</a>
+      <p class="where" id="hero-where"></p>
+    </div>
+    <section class="term-win" id="terminal-window" aria-label="Interactive terminal">
+      <header class="term-bar">
+        <span class="term-title">siddhartha@portfolio: ~</span>
+        <div class="term-ctl">
+          <button data-act="close" aria-label="Minimize terminal">–</button>
+          <button data-act="max" aria-label="Maximize terminal">□</button>
+          <button data-act="close" aria-label="Close terminal">×</button>
+        </div>
+      </header>
+      <div class="term-screen" id="screen">
+        <div id="output" aria-live="polite"></div>
+        <label id="line"><span id="prompt"></span><input id="input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type a command"></label>
+      </div>
+    </section>
+  </section>
+  <div id="sections"></div>
+</main>
+<footer>Siddhartha Hadkhale, 2026. Press Esc to leave a maximized terminal.</footer>
+<button id="dock" hidden>&gt;_ Terminal</button>
+
+<script>
+/* ---------- 1. DATA: every fact on the site comes from here (taken from the resume) ---------- */
+const DATA = {
+  handle: "siddhartha", host: "portfolio",
+  name: "Siddhartha Hadkhale", title: "Cybersecurity Researcher",
+  email: "siddharthahadkhal3@gmail.com", phone: "+977 9806583309", location: "Damauli, Tanahun, Nepal",
+  summary:
+    "Cybersecurity and Computer Science graduate with hands-on experience in web development, penetration " +
+    "testing and Linux-based systems. I enjoy understanding how systems work, finding security weaknesses, " +
+    "and building practical solutions. Preparing for postgraduate study in Computer Science and looking for " +
+    "professional experience in software, cloud, DevOps or cybersecurity.",
+  skills: {
+    Programming: ["C", "Rust", "PHP", "Python"],
+    OS: ["Linux", "Windows", "macOS"],
+    Databases: ["MySQL", "PostgreSQL"],
+    "Version control": ["Git", "GitHub"],
+    Security: ["Web pentesting", "API security", "Secure coding", "Security audit"],
+    Infrastructure: ["System administration", "Docker", "CLI", "Networking", "Cloud"],
+  },
+};
+
+/* ---------- 2. CONSTANTS: named, so nothing is an unexplained number ---------- */
+const HISTORY_LIMIT = 50;
+const LABEL_WIDTH = 20;        // width of the label column in terminal tables
+const COMMAND_WIDTH = 12;      // width of the command column in help
+const INDENT = "  ";
+const GAP = "  ";
+const TYPE_DELAY_MS = 70;      // delay between typed characters in the intro
+const INTRO_DELAY_MS = 700;    // wait before the intro starts typing
+const TYPE_END_PAUSE_MS = 250; // pause before the intro "presses Enter"
+const CLOCK_REFRESH_MS = 30000;
+const INTRO_COMMAND = "neofetch";
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- 3. SECTION MODEL: one list feeds the page, the nav, the files and the commands ---------- */
+// An item is {label?, title, detail?, points?, href?}. The page and the terminal each render it once.
+const SECTIONS = [
+  { id: "skills", items: Object.entries(DATA.skills).map(([label, list]) => ({ label, title: list.join(", ") })) },
+  { id: "experience", items: [{
+      label: "Jan 2026 – present", title: "Software Developer (Freelance)",
+      points: ["Built web apps with Laravel and Rust, cutting load times by 25%.",
+               "Worked with clients to improve user experience and meet their requirements."] }] },
+  { id: "education", items: [{ label: "Graduated 2026", title: "BSc (Hons) Cybersecurity and Ethical Hacking", detail: "Softwarica College, Dillibazar, Kathmandu" }] },
+  { id: "certs", items: [{ title: "Certified Red Team Analyst (CRTA)" }, { title: "ASCP (ongoing)" }] },
+  { id: "projects", items: [{ title: "POS system" }, { title: "SecureDocs", detail: "Secure document management system" }] },
+  { id: "contact", items: [
+      { label: "email", title: DATA.email, href: "mailto:" + DATA.email },
+      { label: "phone", title: DATA.phone, href: "tel:" + DATA.phone.replace(/\s/g, "") },
+      { label: "location", title: DATA.location }] },
+];
+const SECTION_IDS = SECTIONS.map(s => s.id);
+
+/* ---------- 4. DOM HELPERS (textContent only, so typed input can never inject HTML) ---------- */
+const el = (tag, className, text) => {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+};
+const link = (text, href) => { const a = el("a", "", text); a.href = href; return a; };
+const pad = (text, width) => text.padEnd(width, " ");
+
+/* ---------- 5. PAGE RENDERING ---------- */
+function renderPage() {
+  document.getElementById("hero-name").textContent = DATA.name;
+  document.getElementById("hero-role").textContent = DATA.title;
+  document.getElementById("hero-summary").textContent = DATA.summary;
+  document.getElementById("hero-email").href = "mailto:" + DATA.email;
+  document.getElementById("hero-where").textContent = DATA.location;
+  SECTIONS.forEach(section => {
+    document.getElementById("nav").append(link(section.id, "#" + section.id));
+    const box = el("section", "section");
+    box.id = section.id;
+    box.append(el("h2", "", "~/" + section.id));
+    section.items.forEach(item => box.append(pageItem(item)));
+    document.getElementById("sections").append(box);
+  });
+}
+function pageItem(item) {
+  const row = el("div", item.label ? "item" : "item nolabel");
+  if (item.label) row.append(el("div", "item-label", item.label));
+  const body = el("div", "item-body");
+  const title = el("div", "item-title");
+  title.append(item.href ? link(item.title, item.href) : item.title);
+  body.append(title);
+  if (item.detail) body.append(el("div", "item-detail", item.detail));
+  if (item.points) { const ul = el("ul"); item.points.forEach(p => ul.append(el("li", "", p))); body.append(ul); }
+  row.append(body);
+  return row;
+}
+function tickClock() {
+  const format = new Intl.DateTimeFormat(undefined, { weekday: "short", hour: "2-digit", minute: "2-digit" });
+  document.getElementById("clock").textContent = format.format(new Date());
+}
+
+/* ---------- 6. TERMINAL: output ---------- */
+const outputEl = document.getElementById("output");
+const inputEl = document.getElementById("input");
+const screenEl = document.getElementById("screen");
+
+function print(text = "", className = "") {
+  const row = el("div", className, text);
+  outputEl.append(row);
+  return row;
+}
+function promptNode() {
+  const wrap = el("span");
+  wrap.append(el("span", "t-green", DATA.handle + "@" + DATA.host), ":", el("span", "t-blue", "~"), "$");
+  return wrap;
+}
+function printHint(command, description) {
+  const row = print("");
+  const hint = el("span", "cmd", command);
+  hint.tabIndex = 0; hint.setAttribute("role", "button");
+  const run = () => submit(command);
+  hint.addEventListener("click", run);
+  hint.addEventListener("keydown", e => { if (e.key === "Enter") run(); });
+  row.append(hint, " ".repeat(Math.max(1, COMMAND_WIDTH - command.length)) + description);
+}
+function printItem(item) {
+  const row = print("");
+  if (item.label) row.append(pad(item.label, LABEL_WIDTH));
+  row.append(item.href ? link(item.title, item.href) : item.title);
+  if (item.detail) print(INDENT + item.detail, "t-dim");
+  (item.points || []).forEach(point => print(INDENT + "- " + point));
+}
+
+/* ---------- 7. TERMINAL: virtual files and commands ---------- */
+const FILES = {
+  "about.txt": () => { print(DATA.name + ", " + DATA.title, "t-orange"); print(""); print(DATA.summary); },
+};
+SECTIONS.forEach(section => { FILES[section.id + ".txt"] = () => section.items.forEach(printItem); });
+
+const TUX = ["    .--.    ", "   |o_o |   ", "   |:_/ |   ", "  //   \\ \\  ", " (|     | ) ", "/'\\_   _/`\\ ", "\\___)=(___/ "];
+const INFO_LABEL_WIDTH = 11;
+function neofetch() {
+  const handle = DATA.handle + "@" + DATA.host;
+  const info = [handle, "-".repeat(handle.length),
+    pad("Role", INFO_LABEL_WIDTH) + DATA.title,
+    pad("Location", INFO_LABEL_WIDTH) + DATA.location,
+    pad("Languages", INFO_LABEL_WIDTH) + DATA.skills.Programming.join(", "),
+    pad("OS", INFO_LABEL_WIDTH) + DATA.skills.OS.join(", "),
+    pad("Certs", INFO_LABEL_WIDTH) + "CRTA, ASCP (ongoing)"];
+  const art = TUX.map(line => pad(line, TUX[0].length));
+  info.forEach((text, i) => {
+    const row = print("");
+    row.append(el("span", "t-orange", art[i] || " ".repeat(TUX[0].length)), text);
+  });
+}
+function catFile(name) {
+  if (!name) return print("cat: missing file name. Try: ls", "t-err");
+  const reader = FILES[name] || FILES[name + ".txt"];
+  if (!reader) return print("cat: " + name + ": No such file or directory", "t-err");
+  reader();
+}
+function openSection(target) {
+  if (target !== "about" && !SECTION_IDS.includes(target)) return print("open: choose one of: about, " + SECTION_IDS.join(", "), "t-err");
+  setWindowState("normal");
+  const destination = target === "about" ? document.body : document.getElementById(target);
+  destination.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+}
+function showHelp() {
+  print("Click a command or type it. Tab completes, Up/Down browse history.", "t-dim");
+  print("");
+  Object.entries(COMMANDS).forEach(([name, command]) => printHint(name, command.desc));
+}
+
+const commandHistory = [];
+let historyIndex = 0;
+const COMMANDS = {
+  help:     { desc: "list commands", run: showHelp },
+  ls:       { desc: "list files", run: () => print(Object.keys(FILES).join(GAP)) },
+  cat:      { desc: "cat <file>: print a file", run: ([file]) => catFile(file) },
+  open:     { desc: "open <section>: jump the page there", run: ([target]) => openSection(target) },
+  neofetch: { desc: "system summary", run: neofetch },
+  whoami:   { desc: "who am I", run: () => print(DATA.handle) },
+  pwd:      { desc: "working directory", run: () => print("/home/" + DATA.handle) },
+  echo:     { desc: "echo <text>", run: args => print(args.join(" ")) },
+  date:     { desc: "current date", run: () => print(new Date().toString()) },
+  history:  { desc: "command history", run: () => commandHistory.forEach((c, i) => print((i + 1) + "  " + c)) },
+  clear:    { desc: "clear the screen", run: () => { outputEl.textContent = ""; } },
+  sudo:     { desc: "try it", run: () => print(DATA.handle + " is not in the sudoers file. This incident will be reported.", "t-err") },
+  exit:     { desc: "close the terminal", run: () => setWindowState("closed") },
+};
+// One command per file: about, skills, experience, ...
+Object.keys(FILES).forEach(file => {
+  COMMANDS[file.replace(".txt", "")] = { desc: "show " + file, run: FILES[file] };
+});
+
+/* ---------- 8. TERMINAL: input ---------- */
+function submit(raw) {
+  const line = raw.trim();
+  const echo = print("");
+  echo.append(promptNode(), " " + line);
+  inputEl.value = "";
+  if (line) {
+    commandHistory.push(line);
+    if (commandHistory.length > HISTORY_LIMIT) commandHistory.shift();
+    historyIndex = commandHistory.length;
+    const [name, ...args] = line.split(/\s+/);
+    if (COMMANDS[name]) COMMANDS[name].run(args);
+    else print(name + ": command not found. Type help to see what is available.", "t-err");
+  }
+  screenEl.scrollTop = screenEl.scrollHeight;
+}
+function complete() {
+  const [first, second = ""] = inputEl.value.split(/\s+/);
+  const hasArgument = inputEl.value.includes(" ");
+  const pool = !hasArgument ? Object.keys(COMMANDS) : first === "open" ? ["about", ...SECTION_IDS] : Object.keys(FILES);
+  const typed = hasArgument ? second : first;
+  const matches = pool.filter(item => item.startsWith(typed));
+  if (matches.length === 1) inputEl.value = hasArgument ? first + " " + matches[0] : matches[0] + " ";
+  else if (matches.length > 1) print(matches.join(GAP), "t-dim");
+}
+inputEl.addEventListener("keydown", e => {
+  if (e.key === "Enter") submit(inputEl.value);
+  else if (e.key === "Tab") { e.preventDefault(); complete(); }
+  else if (e.key === "ArrowUp" && commandHistory.length) { e.preventDefault(); historyIndex = Math.max(0, historyIndex - 1); inputEl.value = commandHistory[historyIndex]; }
+  else if (e.key === "ArrowDown") { e.preventDefault(); historyIndex = Math.min(commandHistory.length, historyIndex + 1); inputEl.value = commandHistory[historyIndex] || ""; }
+  else if (e.key === "l" && e.ctrlKey) { e.preventDefault(); COMMANDS.clear.run(); }
+});
+screenEl.addEventListener("click", e => {
+  if (!window.getSelection().toString() && !e.target.closest("a,.cmd")) inputEl.focus();
+});
+
+/* ---------- 9. WINDOW CONTROLS: normal, maximized, closed ---------- */
+const windowEl = document.getElementById("terminal-window");
+const dockEl = document.getElementById("dock");
+function setWindowState(state) {
+  windowEl.classList.toggle("max", state === "max");
+  windowEl.classList.toggle("closed", state === "closed");
+  dockEl.hidden = state !== "closed";
+}
+const WINDOW_ACTIONS = {
+  close: () => setWindowState("closed"),
+  max: () => setWindowState(windowEl.classList.contains("max") ? "normal" : "max"),
+};
+windowEl.querySelector(".term-ctl").addEventListener("click", e => {
+  const action = e.target.closest("button")?.dataset.act;
+  if (action) WINDOW_ACTIONS[action]();
+});
+dockEl.addEventListener("click", () => setWindowState("normal"));
+document.addEventListener("keydown", e => { if (e.key === "Escape") setWindowState("normal"); });
+
+/* ---------- 10. START ---------- */
+function typeThenRun(text) {
+  if (reduceMotion) return submit(text);
+  inputEl.readOnly = true;
+  let typed = 0;
+  const timer = setInterval(() => {
+    inputEl.value = text.slice(0, ++typed);
+    if (typed < text.length) return;
+    clearInterval(timer);
+    setTimeout(() => { inputEl.readOnly = false; submit(text); }, TYPE_END_PAUSE_MS);
+  }, TYPE_DELAY_MS);
+}
+renderPage();
+document.getElementById("prompt").append(promptNode());
+tickClock();
+setInterval(tickClock, CLOCK_REFRESH_MS);
+setTimeout(() => typeThenRun(INTRO_COMMAND), INTRO_DELAY_MS);
+</script>
+</body>
+</html>
